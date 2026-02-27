@@ -5,11 +5,16 @@
 </p>
 
 <h1 align="center">Industry Chain Chart</h1>
-<h3 align="center">产业链全景图谱生成器</h3>
+<h3 align="center">产业链全景图谱生成器 · 飞书多维表格版</h3>
 
 <p align="center">
-  <strong>一句话生成专业级产业链全景图谱。</strong><br/>
-  输入任意产业名称或公司名称，AI 自动完成产业链解构、数据填充、可视化渲染和高清截图。
+  <strong>一句话生成专业级产业链全景图谱 + 飞书多维表格。</strong><br/>
+  输入任意产业名称或公司名称，AI 自动完成产业链解构、数据填充、可视化渲染、高清截图，<br/>
+  并同步创建飞书多维表格，支持筛选、分组、导出分析。
+</p>
+
+<p align="center">
+  <code>main</code> 分支 → 基础版（纯图谱 PNG）&nbsp;&nbsp;|&nbsp;&nbsp;<code>feishu</code> 分支 → 飞书增强版（图谱 + 多维表格）
 </p>
 
 <p align="center">
@@ -38,9 +43,10 @@
 **核心特点：**
 
 - **零依赖**：纯 HTML/CSS/JS 渲染，无 React、无 Node 框架、无外部数据源
-- **一句话触发**：`/industry-chain-chart 半导体` 即可生成完整图谱
+- **一句话触发**：`/industry-chain-feishu 半导体` 即可生成完整图谱 + 飞书多维表格
 - **专业级输出**：3x 高清分辨率，靛蓝/青色/琥珀三段渐变配色，适合直接用于报告和演示
 - **深度覆盖**：每个图谱包含 3 大环节 → 10-15 个子领域 → 30-50 个细分方向 → 500+ 家企业
+- **飞书打通**：自动创建飞书多维表格，按产业环节科学排布，支持筛选、分组、导出 Excel
 
 ---
 
@@ -59,8 +65,11 @@
 # 创建 skills 目录（如果不存在）
 mkdir -p ~/.claude/skills
 
-# 克隆项目
+# 基础版（纯图谱）
 git clone https://github.com/liusai0820/industry-chain-chart.git ~/.claude/skills/industry-chain-chart
+
+# 飞书增强版（图谱 + 多维表格）
+git clone -b feishu https://github.com/liusai0820/industry-chain-chart.git ~/.claude/skills/industry-chain-feishu
 ```
 
 2. **安装 Playwright（如果未安装）：**
@@ -69,15 +78,29 @@ git clone https://github.com/liusai0820/industry-chain-chart.git ~/.claude/skill
 npx playwright install chromium
 ```
 
-3. **开始使用：**
+3. **配置飞书凭证（仅飞书版需要）：**
+
+```bash
+# 设置飞书应用凭证（从飞书开放平台获取）
+export FEISHU_APP_ID="your_app_id"
+export FEISHU_APP_SECRET="your_app_secret"
+```
+
+> 需要在[飞书开放平台](https://open.feishu.cn)创建自建应用，并开启 `bitable:app` 权限。
+
+4. **开始使用：**
 
 在任意项目中启动 Claude Code，输入：
 
 ```
+# 基础版 — 只生成图谱 PNG
 /industry-chain-chart 人工智能
+
+# 飞书版 — 生成图谱 PNG + 飞书多维表格
+/industry-chain-feishu 人工智能
 ```
 
-等待生成完成，图谱将保存到你的桌面。
+等待生成完成，图谱保存到桌面，多维表格链接直接返回。
 
 ---
 
@@ -99,10 +122,17 @@ npx playwright install chromium
 每个图谱包含：
 
 ```
-产业链图谱已生成：
+产业链图谱 + 飞书多维表格已生成：
+
+📊 图谱
 - 图片：~/Desktop/半导体产业链全景图谱.png  (2-3MB, 高清)
 - HTML：~/Desktop/半导体产业链全景图谱.html  (可浏览器打开编辑)
 - 包含 3 个主要环节、12 个子环节、40 个细分领域、约 480 家企业
+
+📋 飞书多维表格（feishu 分支）
+- 链接：https://xxx.feishu.cn/base/xxx
+- 已写入 480 条公司记录，按产业环节分组排布
+- 可直接在飞书中筛选、分组、导出 Excel
 ```
 
 ### 图谱结构
@@ -160,6 +190,12 @@ npx playwright install chromium
  STEP 4   │  Playwright 截图  │  3x deviceScaleFactor
           │  高清 PNG 输出    │  fullPage: true
           │  ~2-3MB          │  保存到 Desktop
+          └────────┬─────────┘
+                   │  (feishu 分支继续)
+          ┌────────▼─────────┐
+ STEP 5   │  飞书多维表格     │  自动创建 Bitable App
+          │  数据展平写入     │  每家公司一条记录
+          │  返回表格链接     │  支持筛选/分组/导出
           └──────────────────┘
 ```
 
@@ -167,10 +203,13 @@ npx playwright install chromium
 
 ```
 industry-chain-chart/
-├── SKILL.md                    # 主工作流定义（4 步流程）
+├── SKILL.md                    # 主工作流定义
+│                               #   main 分支: STEP 1-4（纯图谱）
+│                               #   feishu 分支: STEP 1-5（图谱 + 飞书多维表格）
 ├── references/
 │   ├── prompt-template.md      # AI 产业分析师角色 + 7 步生成规范
-│   └── visual-spec.md          # 完整 HTML/CSS 模板 + 设计规范
+│   ├── visual-spec.md          # 完整 HTML/CSS 模板 + 设计规范
+│   └── feishu-bitable-spec.md  # 飞书多维表格 API 规范（仅 feishu 分支）
 ├── assets/
 │   └── demo-ai-industry-chain.png  # 示例图片
 ├── LICENSE
